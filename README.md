@@ -15,6 +15,35 @@ Modern weather CLI and TUI in Go, powered by [Open-Meteo](https://open-meteo.com
 go build -o goweather .
 ```
 
+### Windows 11
+
+Install [Go 1.27.4+](https://go.dev/dl/), then install from GitHub:
+
+```powershell
+go install github.com/SMHO179/GoWeather@latest
+setx PATH "$env:PATH;$env:USERPROFILE\go\bin"
+```
+
+Reopen PowerShell and verify:
+
+```powershell
+goweather version
+goweather current London
+```
+
+Or build from source:
+
+```powershell
+git clone https://github.com/SMHO179/GoWeather.git
+cd GoWeather
+go build -o goweather.exe .
+.\goweather.exe current London
+```
+
+Optional default city: `setx GOWEATHER_CITY London`. Windows Terminal is
+recommended for colors and emoji. Update later with
+`go install github.com/SMHO179/GoWeather@latest`.
+
 ## Usage
 
 ```bash
