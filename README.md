@@ -18,8 +18,7 @@ goweather current Paris --json
 goweather tui                       # interactive UI (or just `goweather`)
 ```
 
-Set `GOWEATHER_CITY` to skip the city argument. Tags like `v1.2.0` trigger a
-GitHub Release with Windows and Debian packages.
+Set `GOWEATHER_CITY` to skip the city argument.
 
 ## Develop
 
