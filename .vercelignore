@@ -1,9 +1,2 @@
-# This branch is a static docs site. Keep Go sources out of the Vercel build so
-# Vercel never detects the CLI as a Go serverless function.
-*.go
-go.mod
-go.sum
-cmd/
-internal/
-photo/
+# Static-only docs branch. Ignore local build artifacts.
 *.exe
