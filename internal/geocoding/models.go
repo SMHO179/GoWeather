@@ -2,9 +2,7 @@ package geocoding
 
 import "strings"
 
-// Result is a single location returned by the Open-Meteo geocoding API.
 type Result struct {
-	ID        int64   `json:"id"`
 	Name      string  `json:"name"`
 	Latitude  float64 `json:"latitude"`
 	Longitude float64 `json:"longitude"`
@@ -13,7 +11,7 @@ type Result struct {
 	Timezone  string  `json:"timezone"`
 }
 
-// Label returns a human friendly "City, Region, Country" style name.
+// Label formats a location as "City, Region, Country".
 func (r Result) Label() string {
 	parts := []string{r.Name}
 	if r.Admin1 != "" && !strings.EqualFold(r.Admin1, r.Name) {
@@ -25,7 +23,6 @@ func (r Result) Label() string {
 	return strings.Join(parts, ", ")
 }
 
-// Response is the envelope returned by the geocoding API.
 type Response struct {
 	Results []Result `json:"results"`
 }

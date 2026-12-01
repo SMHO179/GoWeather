@@ -26,7 +26,6 @@ const (
 
 var colorEnabled = true
 
-// SetColor toggles ANSI styling globally.
 func SetColor(enabled bool) {
 	colorEnabled = enabled
 }
@@ -38,28 +37,47 @@ func paint(s string, codes ...string) string {
 	return strings.Join(codes, "") + s + reset
 }
 
-func padRight(s string, width int) string {
-	if len(s) >= width {
-		return s
-	}
-	return s + strings.Repeat(" ", width-len(s))
-}
-
-func unitsOf(units string) (temp, wind, precip string) {
+func Units(units string) (temp, wind, precip string) {
 	if strings.EqualFold(units, "imperial") {
 		return "°F", "mph", "in"
 	}
 	return "°C", "km/h", "mm"
 }
 
-// Current prints the current conditions.
+// FormatTemp rounds through an int to avoid "-0°C" for slightly negative values.
+func FormatTemp(value float64, unit string) string {
+	return fmt.Sprintf("%d%s", int(math.Round(value)), unit)
+}
+
+func FormatDay(value string) string {
+	t, err := time.Parse("2006-01-02", value)
+	if err != nil {
+		return value
+	}
+	return t.Format("Mon 02 Jan")
+}
+
+func Pad(s string, width int) string {
+	if len(s) >= width {
+		return s
+	}
+	return s + strings.Repeat(" ", width-len(s))
+}
+
+func timePart(value string) string {
+	if i := strings.IndexByte(value, 'T'); i >= 0 {
+		return value[i+1:]
+	}
+	return value
+}
+
 func Current(w io.Writer, loc geocoding.Result, data *weather.Response, units string) {
-	temp, wind, precip := unitsOf(units)
+	temp, wind, precip := Units(units)
 	icon, desc := weather.Condition(data.Current.WeatherCode)
 	c := data.Current
 
 	row := func(label, value string) {
-		fmt.Fprintf(w, "  %s %s\n", paint(padRight(label, labelWidth), dim), value)
+		fmt.Fprintf(w, "  %s %s\n", paint(Pad(label, labelWidth), dim), value)
 	}
 
 	fmt.Fprintln(w)
@@ -77,9 +95,8 @@ func Current(w io.Writer, loc geocoding.Result, data *weather.Response, units st
 	fmt.Fprintln(w)
 }
 
-// Forecast prints the daily forecast.
 func Forecast(w io.Writer, loc geocoding.Result, data *weather.Response, units string) {
-	temp, _, _ := unitsOf(units)
+	temp, _, _ := Units(units)
 	days := len(data.Daily.Time)
 
 	fmt.Fprintln(w)
@@ -91,8 +108,8 @@ func Forecast(w io.Writer, loc geocoding.Result, data *weather.Response, units s
 			break
 		}
 		icon, desc := weather.Condition(data.Daily.WeatherCode[i])
-		high := formatTemp(data.Daily.Temperature2MMax[i], temp)
-		low := formatTemp(data.Daily.Temperature2MMin[i], temp)
+		high := FormatTemp(data.Daily.Temperature2MMax[i], temp)
+		low := FormatTemp(data.Daily.Temperature2MMin[i], temp)
 		sunrise, sunset := "", ""
 		if i < len(data.Daily.Sunrise) {
 			sunrise = timePart(data.Daily.Sunrise[i])
@@ -101,12 +118,11 @@ func Forecast(w io.Writer, loc geocoding.Result, data *weather.Response, units s
 			sunset = timePart(data.Daily.Sunset[i])
 		}
 		fmt.Fprintf(w, "  %-12s %s  %-16s %6s / %-6s  🌅 %s  🌇 %s\n",
-			formatDay(date), icon, desc, high, low, sunrise, sunset)
+			FormatDay(date), icon, desc, high, low, sunrise, sunset)
 	}
 	fmt.Fprintln(w)
 }
 
-// JSON writes a machine-readable representation of the weather data.
 func JSON(w io.Writer, loc geocoding.Result, data *weather.Response) error {
 	payload := struct {
 		City         string            `json:"city"`
@@ -131,24 +147,4 @@ func JSON(w io.Writer, loc geocoding.Result, data *weather.Response) error {
 	enc := json.NewEncoder(w)
 	enc.SetIndent("", "  ")
 	return enc.Encode(payload)
-}
-
-func formatTemp(value float64, unit string) string {
-	// Rounding through an int avoids an ugly "-0°C" for slightly negative temps.
-	return fmt.Sprintf("%d%s", int(math.Round(value)), unit)
-}
-
-func formatDay(value string) string {
-	t, err := time.Parse("2006-01-02", value)
-	if err != nil {
-		return value
-	}
-	return t.Format("Mon 02 Jan")
-}
-
-func timePart(value string) string {
-	if i := strings.IndexByte(value, 'T'); i >= 0 {
-		return value[i+1:]
-	}
-	return value
 }

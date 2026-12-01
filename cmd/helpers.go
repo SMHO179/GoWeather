@@ -10,7 +10,6 @@ import (
 	"github.com/spf13/cobra"
 )
 
-// resolveCity picks the city from an argument or the GOWEATHER_CITY env var.
 func resolveCity(args []string) (string, error) {
 	if len(args) > 0 {
 		if city := strings.TrimSpace(args[0]); city != "" {
@@ -23,7 +22,6 @@ func resolveCity(args []string) (string, error) {
 	return "", fmt.Errorf("please provide a city (e.g. goweather current London) or set GOWEATHER_CITY")
 }
 
-// normalizeUnits accepts a few friendly aliases for the two unit systems.
 func normalizeUnits(value string) (string, error) {
 	switch strings.ToLower(strings.TrimSpace(value)) {
 	case "metric", "m", "c", "celsius":
@@ -35,15 +33,14 @@ func normalizeUnits(value string) (string, error) {
 	}
 }
 
-// fetch resolves the city and loads its weather data.
 func fetch(cmd *cobra.Command, city string, days int) (*geocoding.Result, *weather.Response, error) {
 	ctx := cmd.Context()
 
-	loc, err := geocoding.NewClient().Search(ctx, city)
+	loc, err := geocoding.Search(ctx, city)
 	if err != nil {
 		return nil, nil, err
 	}
-	data, err := weather.NewClient().Get(ctx, loc.Latitude, loc.Longitude, days, unitsFlag)
+	data, err := weather.Get(ctx, loc.Latitude, loc.Longitude, days, unitsFlag)
 	if err != nil {
 		return nil, nil, err
 	}

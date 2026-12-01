@@ -4,12 +4,11 @@ package tui
 import (
 	"context"
 	"fmt"
-	"math"
 	"os"
 	"strings"
-	"time"
 
 	"github.com/SMHO179/GoWeather/internal/geocoding"
+	"github.com/SMHO179/GoWeather/internal/output"
 	"github.com/SMHO179/GoWeather/internal/weather"
 	"github.com/charmbracelet/bubbles/spinner"
 	"github.com/charmbracelet/bubbles/textinput"
@@ -30,7 +29,6 @@ var (
 			Padding(0, 1)
 )
 
-// fetchedMsg carries an async geocoding + weather result to the model.
 type fetchedMsg struct {
 	loc  *geocoding.Result
 	data *weather.Response
@@ -47,7 +45,6 @@ type model struct {
 	err     error
 }
 
-// Run starts the interactive UI in an alternate screen buffer.
 func Run(units string) error {
 	_, err := tea.NewProgram(newModel(units), tea.WithAltScreen()).Run()
 	return err
@@ -167,14 +164,14 @@ func (m *model) View() string {
 }
 
 func (m *model) renderWeather() string {
-	temp, wind, precip := unitsOf(m.units)
+	temp, wind, precip := output.Units(m.units)
 	icon, desc := weather.Condition(m.data.Current.WeatherCode)
 	c := m.data.Current
 
 	var b strings.Builder
 	b.WriteString(sectionStyle.Render("Current") + "  " + mutedStyle.Render(m.loc.Label()) + "\n")
 	row := func(label, value string) {
-		b.WriteString("  " + mutedStyle.Render(pad(label, 13)) + valueStyle.Render(value) + "\n")
+		b.WriteString("  " + mutedStyle.Render(output.Pad(label, 13)) + valueStyle.Render(value) + "\n")
 	}
 	row("Temperature", fmt.Sprintf("%.1f%s  %s %s", c.Temperature2M, temp, icon, desc))
 	row("Feels like", fmt.Sprintf("%.1f%s", c.ApparentTemperature, temp))
@@ -191,10 +188,10 @@ func (m *model) renderWeather() string {
 			break
 		}
 		icon, desc := weather.Condition(m.data.Daily.WeatherCode[i])
-		high := fmt.Sprintf("%d%s", int(math.Round(m.data.Daily.Temperature2MMax[i])), temp)
-		low := fmt.Sprintf("%d%s", int(math.Round(m.data.Daily.Temperature2MMin[i])), temp)
-		b.WriteString("  " + mutedStyle.Render(formatDay(date)) + "  " + icon + "  " +
-			valueStyle.Render(pad(desc, 15)) + hotStyle.Render(high) +
+		high := output.FormatTemp(m.data.Daily.Temperature2MMax[i], temp)
+		low := output.FormatTemp(m.data.Daily.Temperature2MMin[i], temp)
+		b.WriteString("  " + mutedStyle.Render(output.FormatDay(date)) + "  " + icon + "  " +
+			valueStyle.Render(output.Pad(desc, 15)) + hotStyle.Render(high) +
 			mutedStyle.Render(" / ") + valueStyle.Render(low) + "\n")
 	}
 	return b.String()
@@ -202,7 +199,7 @@ func (m *model) renderWeather() string {
 
 func (m *model) search(city string) tea.Cmd {
 	return func() tea.Msg {
-		loc, err := geocoding.NewClient().Search(context.Background(), city)
+		loc, err := geocoding.Search(context.Background(), city)
 		if err != nil {
 			return fetchedMsg{err: err}
 		}
@@ -213,32 +210,10 @@ func (m *model) search(city string) tea.Cmd {
 func (m *model) load(loc geocoding.Result) tea.Cmd {
 	units := m.units
 	return func() tea.Msg {
-		data, err := weather.NewClient().Get(context.Background(), loc.Latitude, loc.Longitude, 5, units)
+		data, err := weather.Get(context.Background(), loc.Latitude, loc.Longitude, 5, units)
 		if err != nil {
 			return fetchedMsg{err: err}
 		}
 		return fetchedMsg{loc: &loc, data: data}
 	}
-}
-
-func unitsOf(units string) (temp, wind, precip string) {
-	if units == "imperial" {
-		return "°F", "mph", "in"
-	}
-	return "°C", "km/h", "mm"
-}
-
-func pad(s string, width int) string {
-	if len(s) >= width {
-		return s
-	}
-	return s + strings.Repeat(" ", width-len(s))
-}
-
-func formatDay(value string) string {
-	t, err := time.Parse("2006-01-02", value)
-	if err != nil {
-		return value
-	}
-	return t.Format("Mon 02 Jan")
 }

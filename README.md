@@ -7,7 +7,7 @@
 
 Modern weather CLI and TUI in Go, powered by [Open-Meteo](https://open-meteo.com/) (no API key needed).
 
-![GoWeather TUI demo](photo/demo.png)
+![GoWeather TUI demo](assets/demo.png)
 
 ## Install
 

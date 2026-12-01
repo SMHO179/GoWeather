@@ -15,7 +15,6 @@ var (
 	noColorFlag bool
 )
 
-// NewRootCmd builds the root command with all subcommands attached.
 func NewRootCmd() *cobra.Command {
 	root := &cobra.Command{
 		Use:           "goweather",
@@ -25,7 +24,6 @@ func NewRootCmd() *cobra.Command {
 		SilenceUsage:  true,
 		SilenceErrors: true,
 		RunE: func(cmd *cobra.Command, args []string) error {
-			// Running with no subcommand opens the interactive UI.
 			return tui.Run(unitsFlag)
 		},
 		PersistentPreRunE: func(cmd *cobra.Command, args []string) error {

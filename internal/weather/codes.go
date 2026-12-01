@@ -1,6 +1,5 @@
 package weather
 
-// Condition maps a WMO weather code to an icon and a short description.
 func Condition(code int) (icon string, description string) {
 	switch {
 	case code == 0:
@@ -30,7 +29,6 @@ func Condition(code int) (icon string, description string) {
 	}
 }
 
-// Compass converts a wind direction in degrees into a compass point.
 func Compass(degrees int) string {
 	points := []string{"N", "NE", "E", "SE", "S", "SW", "W", "NW"}
 	index := int((float64(degrees)+22.5)/45.0) % len(points)
