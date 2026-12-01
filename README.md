@@ -1,65 +1,38 @@
-# GoWeather
+# GoWeather Wiki
 
-[![Go Version](https://img.shields.io/github/go-mod/go-version/SMHO179/GoWeather)](go.mod)
-[![License](https://img.shields.io/github/license/SMHO179/GoWeather)](LICENSE)
-[![Stars](https://img.shields.io/github/stars/SMHO179/GoWeather)](https://github.com/SMHO179/GoWeather/stargazers)
-[![API](https://img.shields.io/badge/API-Open--Meteo-blue)](https://open-meteo.com/)
+[![Go Version](https://img.shields.io/github/go-mod/go-version/SMHO179/GoWeather?style=flat-square)](https://github.com/SMHO179/GoWeather/blob/main/go.mod)
+[![License](https://img.shields.io/github/license/SMHO179/GoWeather?style=flat-square)](https://github.com/SMHO179/GoWeather/blob/main/LICENSE)
+[![Stars](https://img.shields.io/github/stars/SMHO179/GoWeather?style=flat-square)](https://github.com/SMHO179/GoWeather/stargazers)
+[![API](https://img.shields.io/badge/API-Open--Meteo-blue?style=flat-square)](https://open-meteo.com/)
 
-Modern weather CLI and TUI in Go, powered by [Open-Meteo](https://open-meteo.com/) (no API key needed).
+This branch hosts the static documentation site for [GoWeather](https://github.com/SMHO179/GoWeather), deployed with Vercel. The application source code lives on the [**main branch**](https://github.com/SMHO179/GoWeather/tree/main).
 
-![GoWeather TUI demo](photo/demo.png)
+![GoWeather TUI demo](assets/demo.png)
 
-## Install
+## Links
 
-```bash
-go build -o goweather .
-```
+- [Source code — main branch](https://github.com/SMHO179/GoWeather/tree/main)
+- [Install & usage instructions](https://github.com/SMHO179/GoWeather/blob/main/README.md)
+- [Issues](https://github.com/SMHO179/GoWeather/issues)
+- [Vercel deployment guide](DEPLOY.md)
 
-### Windows 11
+## Site files
 
-Install [Go 1.27.4+](https://go.dev/dl/), then install from GitHub:
+| File | Purpose |
+| --- | --- |
+| `index.html` | Documentation page |
+| `styles.css` | Styling and light/dark themes |
+| `script.js` | Theme toggle, copy buttons, nav highlighting |
+| `assets/demo.png` | TUI screenshot |
+| `vercel.json` | Vercel clean URLs and cache headers |
 
-```powershell
-go install github.com/SMHO179/GoWeather@latest
-setx PATH "$env:PATH;$env:USERPROFILE\go\bin"
-```
+## Local preview
 
-Reopen PowerShell and verify:
-
-```powershell
-goweather version
-goweather current London
-```
-
-Or build from source:
-
-```powershell
-git clone https://github.com/SMHO179/GoWeather.git
-cd GoWeather
-go build -o goweather.exe .
-.\goweather.exe current London
-```
-
-Optional default city: `setx GOWEATHER_CITY London`. Windows Terminal is
-recommended for colors and emoji. Update later with
-`go install github.com/SMHO179/GoWeather@latest`.
-
-## Usage
+No build step is required — open `index.html` in a browser, or use Vercel CLI:
 
 ```bash
-goweather current London
-goweather forecast Berlin 5
-goweather current Tokyo --units imperial
-goweather current Paris --json
-goweather tui                       # interactive UI (or just `goweather`)
+npm i -g vercel
+vercel
 ```
 
-Set `GOWEATHER_CITY` to skip the city argument.
-
-## Develop
-
-```bash
-go test ./...
-```
-
-BSD 2-Clause licensed.
+See [DEPLOY.md](DEPLOY.md) for production deployment settings.
