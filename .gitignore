@@ -1,11 +1,10 @@
-# Build output
-/build/
 *.exe
-
-# Editor and OS files
-.idea/
+*.dll
+*.so
+*.dylib
+*.test
+coverage.out
 .vscode/
-*.suo
-*.user
-.DS_Store
-Thumbs.db
+.idea/
+.env
+GoWeather.code-workspace
