@@ -66,10 +66,10 @@ goweather tui</code></pre>
       <div class="install-grid">
         <article class="card">
           <h3>Windows 11</h3>
-          <p>Install Go from <a href="https://go.dev/dl/">go.dev/dl</a>, then run:</p>
+          <p>Install Go from <a href="https://go.dev/dl/">go.dev/dl</a>, then run these in <strong>PowerShell</strong>:</p>
           <pre><code>go install github.com/SMHO179/GoWeather@latest
 setx PATH "$env:PATH;$env:USERPROFILE\go\bin"</code></pre>
-          <p>Reopen PowerShell, then verify with <code>goweather version</code>.</p>
+          <p>In <strong>cmd.exe</strong>, use <code>setx PATH "%PATH%;%USERPROFILE%\go\bin"</code> instead. Reopen the terminal, then verify with <code>goweather version</code>.</p>
         </article>
         <article class="card">
           <h3>Linux / macOS</h3>
