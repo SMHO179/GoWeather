@@ -5,6 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>GoWeather</title>
   <meta name="description" content="A minimal weather CLI and TUI in Go, powered by Open-Meteo.">
+  <script>
+    try {
+      var t = localStorage.getItem('gw-theme');
+      if (t === 'dark' || t === 'light') document.documentElement.dataset.theme = t;
+    } catch (e) {}
+  </script>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -15,6 +21,7 @@
         <a href="#install">Install</a>
         <a href="#usage">Usage</a>
         <a href="https://github.com/SMHO179/GoWeather/tree/main">GitHub</a>
+        <button id="theme" class="badge-button" type="button" aria-label="Toggle theme">☀ light</button>
       </nav>
     </header>
 
@@ -25,6 +32,8 @@
         <div class="badges">
           <img src="https://img.shields.io/github/go-mod/go-version/SMHO179/GoWeather?style=flat-square" alt="Go version">
           <img src="https://img.shields.io/github/license/SMHO179/GoWeather?style=flat-square" alt="License">
+          <img src="https://img.shields.io/github/stars/SMHO179/GoWeather?style=flat-square" alt="Stars">
+          <img src="https://img.shields.io/badge/API-Open--Meteo-blue?style=flat-square" alt="Open-Meteo API">
         </div>
       </section>
 
@@ -49,5 +58,6 @@ goweather tui</code></pre>
       GoWeather · BSD 2-Clause · <a href="https://open-meteo.com/">Open-Meteo</a>
     </footer>
   </div>
+  <script src="script.js"></script>
 </body>
 </html>

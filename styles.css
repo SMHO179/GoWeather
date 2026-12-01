@@ -1,4 +1,4 @@
-/* Solarized Light: https://ethanschoonover.com/solarized/ */
+/* Solarized Light (default) and Solarized Dark: https://ethanschoonover.com/solarized/ */
 :root {
   --bg: #fdf6e3;
   --fg: #657b83;
@@ -7,6 +7,16 @@
   --ink: #073642;
   --accent: #268bd2;
   --code: #eee8d5;
+}
+
+:root[data-theme="dark"] {
+  --bg: #002b36;
+  --fg: #93a1a1;
+  --faint: #657b83;
+  --line: #073642;
+  --ink: #eee8d5;
+  --accent: #2aa198;
+  --code: #073642;
 }
 
 * { box-sizing: border-box; }
@@ -44,6 +54,8 @@ header {
   letter-spacing: -0.02em;
 }
 
+nav { display: flex; align-items: center; }
+
 nav a {
   margin-left: 1.4rem;
   color: var(--faint);
@@ -52,6 +64,21 @@ nav a {
 }
 
 nav a:hover { color: var(--accent); }
+
+.badge-button {
+  margin-left: 1.4rem;
+  padding: 0.2rem 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--code);
+  color: var(--accent);
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.badge-button:hover { border-color: var(--accent); }
 
 section { margin: 3rem 0; }
 
@@ -108,5 +135,6 @@ footer {
 }
 
 @media (max-width: 600px) {
-  nav a { margin-left: 0.8rem; }
+  header { flex-wrap: wrap; }
+  nav a, .badge-button { margin-left: 0.8rem; }
 }
