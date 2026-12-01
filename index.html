@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GoWeather — Documentation</title>
+  <meta name="description" content="GoWeather docs: install a modern weather CLI and TUI in Go, powered by Open-Meteo. No API key required.">
+  <link rel="preconnect" href="https://img.shields.io">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="#top"><span class="brand-mark">◉</span> GoWeather <span class="brand-tag">docs</span></a>
+    <nav aria-label="Main navigation">
+      <a href="#install">Install</a>
+      <a href="#usage">Usage</a>
+      <a href="#tui">TUI</a>
+      <a href="https://github.com/SMHO179/GoWeather">GitHub</a>
+    </nav>
+    <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Toggle color theme" title="Toggle theme">◐</button>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">WEATHER IN YOUR TERMINAL</p>
+        <h1>Fast, modern weather<br>for your terminal.</h1>
+        <p class="lead">GoWeather is a Go CLI and interactive TUI powered by the free Open-Meteo API. No API key, no account, just one small binary.</p>
+        <div class="badges">
+          <img src="https://img.shields.io/github/go-mod/go-version/SMHO179/GoWeather?style=flat-square" alt="Go version">
+          <img src="https://img.shields.io/github/license/SMHO179/GoWeather?style=flat-square" alt="License">
+          <img src="https://img.shields.io/github/stars/SMHO179/GoWeather?style=flat-square" alt="Stars">
+          <img src="https://img.shields.io/badge/API-Open--Meteo-blue?style=flat-square" alt="Open-Meteo API">
+        </div>
+        <div class="cta">
+          <a class="btn btn-primary" href="#install">Get started</a>
+          <a class="btn" href="https://github.com/SMHO179/GoWeather">View on GitHub</a>
+        </div>
+      </div>
+      <div class="hero-panel">
+        <div class="panel-title">quick start</div>
+        <pre><code>go install github.com/SMHO179/GoWeather@latest
+goweather current London
+goweather tui</code></pre>
+      </div>
+    </section>
+
+    <section id="demo" class="section">
+      <div class="section-head">
+        <span class="section-number">01</span>
+        <h2>Interactive TUI</h2>
+        <p>Search cities live, see current conditions and a five-day forecast, and switch units on the fly.</p>
+      </div>
+      <figure class="screenshot">
+        <img src="assets/demo.png" alt="GoWeather TUI showing current weather and a five-day forecast for Mashhad">
+        <figcaption>The TUI in Windows Terminal, showing current conditions and a 5-day forecast.</figcaption>
+      </figure>
+    </section>
+
+    <section id="install" class="section">
+      <div class="section-head">
+        <span class="section-number">02</span>
+        <h2>Install</h2>
+        <p>Requires Go 1.27.4 or newer. Nothing else is needed — Open-Meteo is free and needs no API key.</p>
+      </div>
+      <div class="install-grid">
+        <article class="card">
+          <h3>Windows 11</h3>
+          <p>Install Go from <a href="https://go.dev/dl/">go.dev/dl</a>, then run:</p>
+          <pre><code>go install github.com/SMHO179/GoWeather@latest
+setx PATH "$env:PATH;$env:USERPROFILE\go\bin"</code></pre>
+          <p>Reopen PowerShell, then verify with <code>goweather version</code>.</p>
+        </article>
+        <article class="card">
+          <h3>Linux / macOS</h3>
+          <p>Install Go, then build or install directly:</p>
+          <pre><code>go install github.com/SMHO179/GoWeather@latest</code></pre>
+          <p>Or clone and build locally:</p>
+          <pre><code>git clone https://github.com/SMHO179/GoWeather.git
+cd GoWeather
+go build -o goweather .</code></pre>
+        </article>
+      </div>
+    </section>
+
+    <section id="usage" class="section">
+      <div class="section-head">
+        <span class="section-number">03</span>
+        <h2>Commands</h2>
+        <p>Every command accepts a city name. Set <code>GOWEATHER_CITY</code> to skip it.</p>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Command</th><th>Description</th></tr></thead>
+          <tbody>
+            <tr><td><code>goweather current London</code></td><td>Current conditions (alias: <code>now</code>)</td></tr>
+            <tr><td><code>goweather forecast Berlin 5</code></td><td>Daily forecast, 1–16 days (alias: <code>fc</code>)</td></tr>
+            <tr><td><code>goweather tui</code></td><td>Interactive UI (aliases: <code>ui</code>, <code>interactive</code>)</td></tr>
+            <tr><td><code>goweather</code></td><td>No command? The TUI opens automatically</td></tr>
+            <tr><td><code>goweather version</code></td><td>Print version and build date</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Flag</th><th>Description</th></tr></thead>
+          <tbody>
+            <tr><td><code>-u, --units</code></td><td><code>metric</code> (default) or <code>imperial</code></td></tr>
+            <tr><td><code>--json</code></td><td>Machine-readable JSON output</td></tr>
+            <tr><td><code>--no-color</code></td><td>Disable ANSI colors (also honors <code>NO_COLOR</code>)</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="tui" class="section">
+      <div class="section-head">
+        <span class="section-number">04</span>
+        <h2>TUI keys</h2>
+        <p>Type a city and press Enter. Shortcuts act only when the search input is empty, so they can be typed normally in city names.</p>
+      </div>
+      <div class="keys">
+        <div class="key"><kbd>enter</kbd><span>Search for the typed city</span></div>
+        <div class="key"><kbd>u</kbd><span>Toggle metric / imperial and refresh</span></div>
+        <div class="key"><kbd>r</kbd><span>Refresh the current location</span></div>
+        <div class="key"><kbd>esc</kbd><span>Clear input, or quit when empty</span></div>
+        <div class="key"><kbd>ctrl</kbd> + <kbd>c</kbd><span>Quit</span></div>
+      </div>
+      <p class="note">Tip: set <code>GOWEATHER_CITY=London</code> and the TUI loads that city on startup.</p>
+    </section>
+  </main>
+
+  <footer>
+    <span>GoWeather · BSD 2-Clause</span>
+    <span>Powered by <a href="https://open-meteo.com/">Open-Meteo</a></span>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
