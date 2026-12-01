@@ -22,8 +22,7 @@ This branch hosts the static documentation site for [GoWeather](https://github.c
 
 | File | Purpose |
 | --- | --- |
-| `index.html` | Documentation page |
-| `styles.css` | Styling and light/dark themes |
-| `script.js` | Theme toggle, copy buttons, nav highlighting |
+| `index.html` | Minimal documentation page |
+| `styles.css` | Solarized Light styling |
 | `assets/demo.png` | TUI screenshot |
 | `vercel.json` | Vercel static hosting config |
