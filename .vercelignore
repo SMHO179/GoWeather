@@ -1,0 +1,9 @@
+# Vercel serves the static docs site from this repo. Exclude the Go CLI sources
+# so Vercel cannot detect/build them as a serverless function.
+*.go
+go.mod
+go.sum
+cmd/
+internal/
+photo/
+*.exe
