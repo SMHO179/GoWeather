@@ -8,3 +8,11 @@ coverage.out
 .idea/
 .env
 GoWeather.code-workspace
+
+# release automation / build output
+goweather
+/dist/
+/pkg/
+*.zip
+*.deb
+SHA256SUMS
