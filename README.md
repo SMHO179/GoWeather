@@ -17,14 +17,20 @@ go build -o goweather .
 
 ### Windows 11
 
-Install [Go 1.27.4+](https://go.dev/dl/), then install from GitHub:
+Install [Go 1.27.4+](https://go.dev/dl/), then install from GitHub using **PowerShell**:
 
 ```powershell
 go install github.com/SMHO179/GoWeather@latest
 setx PATH "$env:PATH;$env:USERPROFILE\go\bin"
 ```
 
-Reopen PowerShell and verify:
+If you use **cmd.exe**, run this instead:
+
+```cmd
+setx PATH "%PATH%;%USERPROFILE%\go\bin"
+```
+
+Reopen the terminal and verify:
 
 ```powershell
 goweather version
