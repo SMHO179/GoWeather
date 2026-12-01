@@ -53,6 +53,17 @@ goweather current
 goweather forecast 5
 ```
 
+## Releases
+
+Pushing a `v*` tag (for example `v1.2.0`) runs `.github/workflows/release.yml`.
+It builds and attaches to a GitHub Release:
+
+- `goweather_<version>_windows_amd64.zip` and `_arm64.zip` (exe + README + LICENSE)
+- `goweather_<version>_amd64.deb` and `_arm64.deb`
+- `SHA256SUMS`
+
+The workflow can also be started manually from the Actions tab with any existing tag.
+
 ## Build with version info
 
 ```bash
