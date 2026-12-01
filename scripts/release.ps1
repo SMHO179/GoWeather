@@ -1,4 +1,3 @@
-#Requires -Version 7.0
 <#
 .SYNOPSIS
   Bumps the GoWeather version, tags it, and pushes so the Release workflow runs.
