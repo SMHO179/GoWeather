@@ -3,223 +3,2110 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>GoWeather</title>
-  <meta name="description" content="A minimal weather CLI and TUI in Go, powered by Open-Meteo.">
-  <script>
-    try {
-      var t = localStorage.getItem('gw-theme');
-      if (t === 'dark' || t === 'light') document.documentElement.dataset.theme = t;
-    } catch (e) {}
-  </script>
+  <title>GoWeather — Weather, wherever your terminal is.</title>
+  <meta name="description" content="GoWeather is a lightweight weather CLI and TUI application built with Go, powered by Open-Meteo. No API key required.">
+  <meta name="theme-color" content="#080F1C">
+  <meta property="og:title" content="GoWeather — Weather, wherever your terminal is.">
+  <meta property="og:description" content="A lightweight weather CLI and TUI application built with Go, powered by Open-Meteo.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%2362C9F5'/%3E%3Cpath d='M9 11l5 5-5 5' fill='none' stroke='%23080F1C' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M17 21h7' fill='none' stroke='%23080F1C' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <script>document.documentElement.classList.add('js');</script>
   <style>
-    /* Solarized Light (default) and Solarized Dark: https://ethanschoonover.com/solarized/ */
     :root {
-      --bg: #fdf6e3;
-      --fg: #657b83;
-      --faint: #93a1a1;
-      --line: #eee8d5;
-      --ink: #073642;
-      --accent: #268bd2;
-      --code: #eee8d5;
-    }
-
-    :root[data-theme="dark"] {
-      --bg: #002b36;
-      --fg: #93a1a1;
-      --faint: #657b83;
-      --line: #073642;
-      --ink: #eee8d5;
-      --accent: #2aa198;
-      --code: #073642;
+      --bg: #080f1c;
+      --surface: #101d30;
+      --elevated: #172940;
+      --accent: #62c9f5;
+      --secondary: #8a9bff;
+      --text: #f1f6fc;
+      --muted: #8fa3ba;
+      --line: rgba(143, 163, 186, 0.16);
+      --line-strong: rgba(143, 163, 186, 0.28);
+      --accent-soft: rgba(98, 201, 245, 0.12);
+      --secondary-soft: rgba(138, 155, 255, 0.12);
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 22px;
+      --shadow-lg: 0 30px 80px -24px rgba(0, 0, 0, 0.65);
+      --shadow-md: 0 18px 48px -20px rgba(0, 0, 0, 0.55);
+      --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+      --font-display: "Space Grotesk", "Inter", "Segoe UI", system-ui, sans-serif;
+      --font-mono: "JetBrains Mono", "Cascadia Code", Consolas, ui-monospace, monospace;
+      --max-width: 1120px;
     }
 
     * { box-sizing: border-box; }
 
-    html { scroll-behavior: smooth; }
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: 96px;
+      -webkit-text-size-adjust: 100%;
+    }
 
     body {
       margin: 0;
       background: var(--bg);
-      color: var(--fg);
-      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 16px;
       line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+      overflow-x: hidden;
     }
 
-    .wrap {
-      max-width: 760px;
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      pointer-events: none;
+      background:
+        radial-gradient(900px 600px at 78% -8%, rgba(98, 201, 245, 0.14), transparent 62%),
+        radial-gradient(760px 560px at 4% 18%, rgba(138, 155, 255, 0.11), transparent 64%),
+        radial-gradient(800px 600px at 50% 105%, rgba(98, 201, 245, 0.06), transparent 68%);
+    }
+
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      opacity: 0.35;
+      background-image:
+        linear-gradient(rgba(143, 163, 186, 0.045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(143, 163, 186, 0.045) 1px, transparent 1px);
+      background-size: 64px 64px;
+      mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.75), transparent 72%);
+      -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.75), transparent 72%);
+    }
+
+    ::selection {
+      background: rgba(98, 201, 245, 0.3);
+      color: var(--text);
+    }
+
+    img { max-width: 100%; height: auto; }
+
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+      border-radius: 6px;
+    }
+
+    .skip-link {
+      position: absolute;
+      left: 16px;
+      top: -60px;
+      z-index: 200;
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      background: var(--accent);
+      color: var(--bg);
+      font-weight: 600;
+      transition: top 0.2s ease;
+    }
+    .skip-link:focus { top: 12px; text-decoration: none; }
+
+    .container {
+      width: 100%;
+      max-width: var(--max-width);
       margin: 0 auto;
-      padding: 0 1.5rem 4rem;
+      padding: 0 24px;
     }
 
-    header {
+    /* ---------- Navigation ---------- */
+
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(8, 15, 28, 0.78);
+      border-bottom: 1px solid transparent;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      transition: border-color 0.25s ease, background 0.25s ease;
+    }
+
+    .site-header.scrolled {
+      background: rgba(8, 15, 28, 0.92);
+      border-bottom-color: var(--line);
+    }
+
+    .nav {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 1rem;
-      padding: 1.5rem 0;
-      border-bottom: 1px solid var(--line);
+      gap: 24px;
+      height: 72px;
     }
 
-    .logo {
-      color: var(--ink);
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--text);
+      font-family: var(--font-display);
+      font-size: 1.08rem;
       font-weight: 700;
-      font-size: 1.05rem;
-      text-decoration: none;
       letter-spacing: -0.02em;
-    }
-
-    nav { display: flex; align-items: center; }
-
-    nav a {
-      margin-left: 1.4rem;
-      color: var(--faint);
-      font-size: 0.9rem;
       text-decoration: none;
+      flex-shrink: 0;
+    }
+    .brand:hover { text-decoration: none; }
+    .brand svg { width: 30px; height: 30px; display: block; }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 6px;
     }
 
-    nav a:hover { color: var(--accent); }
+    .nav-links a {
+      padding: 8px 12px;
+      border-radius: 8px;
+      color: var(--muted);
+      font-size: 0.9rem;
+      font-weight: 500;
+      text-decoration: none;
+      transition: color 0.2s ease, background 0.2s ease;
+    }
+    .nav-links a:hover { color: var(--text); background: rgba(143, 163, 186, 0.08); text-decoration: none; }
 
-    .badge-button {
-      margin-left: 1.4rem;
-      padding: 0.2rem 0.7rem;
-      border: 1px solid var(--line);
-      border-radius: 999px;
-      background: var(--code);
-      color: var(--accent);
-      font: inherit;
-      font-size: 0.75rem;
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .nav-github {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      height: 38px;
+      padding: 0 14px;
+      border: 1px solid var(--line-strong);
+      border-radius: 10px;
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.86rem;
       font-weight: 600;
+      text-decoration: none;
+      transition: border-color 0.2s ease, background 0.2s ease, transform 0.2s ease;
+    }
+    .nav-github:hover { border-color: var(--accent); background: var(--elevated); text-decoration: none; transform: translateY(-1px); }
+    .nav-github svg { width: 16px; height: 16px; }
+
+    .nav-toggle {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      border: 1px solid var(--line-strong);
+      border-radius: 10px;
+      background: var(--surface);
+      color: var(--text);
       cursor: pointer;
     }
+    .nav-toggle svg { width: 20px; height: 20px; }
+    .nav-toggle .icon-close { display: none; }
+    .nav-toggle[aria-expanded="true"] .icon-menu { display: none; }
+    .nav-toggle[aria-expanded="true"] .icon-close { display: block; }
 
-    .badge-button:hover { border-color: var(--accent); }
+    /* ---------- Buttons ---------- */
 
-    section { margin: 3rem 0; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      min-height: 46px;
+      padding: 0 20px;
+      border: 1px solid transparent;
+      border-radius: 11px;
+      font-family: var(--font-sans);
+      font-size: 0.93rem;
+      font-weight: 600;
+      line-height: 1;
+      text-decoration: none;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+    .btn:hover { text-decoration: none; transform: translateY(-1px); }
+    .btn svg { width: 17px; height: 17px; flex-shrink: 0; }
 
-    h1 {
-      margin: 0 0 0.8rem;
-      color: var(--ink);
-      font-size: clamp(2rem, 6vw, 3rem);
-      line-height: 1.15;
-      letter-spacing: -0.03em;
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), #8bd6ff);
+      color: #04131f;
+      box-shadow: 0 10px 30px -10px rgba(98, 201, 245, 0.65);
+    }
+    .btn-primary:hover { box-shadow: 0 14px 36px -10px rgba(98, 201, 245, 0.8); }
+
+    .btn-secondary {
+      background: var(--surface);
+      border-color: var(--line-strong);
+      color: var(--text);
+    }
+    .btn-secondary:hover { border-color: var(--accent); background: var(--elevated); }
+
+    /* ---------- Hero ---------- */
+
+    .hero {
+      position: relative;
+      padding: 88px 0 76px;
     }
 
-    .intro p { margin: 0; font-size: 1.1rem; }
-    .badges { margin-top: 1.5rem; }
-    .badges img { height: 20px; }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr);
+      align-items: center;
+      gap: 56px;
+    }
 
-    h2 {
-      margin: 0 0 0.8rem;
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      margin: 0 0 20px;
+      padding: 6px 12px;
+      border: 1px solid rgba(98, 201, 245, 0.28);
+      border-radius: 999px;
+      background: var(--accent-soft);
       color: var(--accent);
-      font-size: 0.8rem;
-      font-weight: 700;
-      letter-spacing: 0.12em;
+      font-size: 0.76rem;
+      font-weight: 600;
+      letter-spacing: 0.07em;
       text-transform: uppercase;
     }
 
-    pre {
+    .eyebrow-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 4px rgba(98, 201, 245, 0.14);
+    }
+
+    .hero h1 {
+      margin: 0 0 22px;
+      font-family: var(--font-display);
+      font-size: clamp(2.55rem, 5.2vw, 4rem);
+      font-weight: 700;
+      line-height: 1.06;
+      letter-spacing: -0.04em;
+      color: var(--text);
+      text-wrap: balance;
+    }
+
+    .gradient-text {
+      background: linear-gradient(115deg, var(--accent) 10%, var(--secondary) 95%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .hero-lead {
+      margin: 0 0 30px;
+      max-width: 52ch;
+      color: var(--muted);
+      font-size: 1.1rem;
+      line-height: 1.7;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+
+    .hero-points {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 22px;
       margin: 0;
-      padding: 1rem;
-      background: var(--code);
+      padding: 0;
+      list-style: none;
+      color: var(--muted);
+      font-size: 0.86rem;
+    }
+
+    .hero-points li {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .hero-points svg {
+      width: 15px;
+      height: 15px;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .hero-visual {
+      position: relative;
+      min-width: 0;
+    }
+
+    .hero-visual::before {
+      content: "";
+      position: absolute;
+      inset: 10% 6% -8% 6%;
+      border-radius: 50%;
+      background: linear-gradient(135deg, rgba(98, 201, 245, 0.24), rgba(138, 155, 255, 0.18));
+      filter: blur(56px);
+      opacity: 0.65;
+      z-index: -1;
+    }
+
+    .window {
+      overflow: hidden;
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius-md);
+      background: #0b1424;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .window-bar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-height: 42px;
+      padding: 0 14px;
+      border-bottom: 1px solid var(--line);
+      background: linear-gradient(180deg, rgba(23, 41, 64, 0.92), rgba(16, 29, 48, 0.92));
+    }
+
+    .window-dots {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .window-dots span {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--line-strong);
+    }
+    .window-dots span:first-child { background: rgba(98, 201, 245, 0.65); }
+    .window-dots span:nth-child(2) { background: rgba(138, 155, 255, 0.6); }
+
+    .window-title {
+      flex: 1;
+      overflow: hidden;
+      color: var(--muted);
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      text-align: center;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .window-tag {
+      flex-shrink: 0;
+      padding: 2px 8px;
       border: 1px solid var(--line);
-      border-radius: 8px;
-      color: var(--ink);
+      border-radius: 999px;
+      background: rgba(8, 15, 28, 0.45);
+      color: var(--muted);
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+    }
+
+    .window-body {
+      background: #0a0a0a;
+      line-height: 0;
+    }
+    .window-body img { width: 100%; display: block; }
+
+    .hero-window {
+      transform: perspective(1400px) rotateY(-4deg) rotateX(1.5deg);
+      transform-origin: center right;
+      transition: transform 0.5s ease;
+    }
+    .hero-window:hover { transform: perspective(1400px) rotateY(0deg) rotateX(0deg); }
+
+    /* ---------- Shared section styles ---------- */
+
+    .section { padding: 88px 0; }
+    .section-tight { padding-top: 24px; }
+
+    .section-header {
+      max-width: 680px;
+      margin-bottom: 42px;
+    }
+    .section-header.centered {
+      margin-left: auto;
+      margin-right: auto;
+      text-align: center;
+    }
+    .section-header .eyebrow { margin-bottom: 16px; }
+
+    .section-title {
+      margin: 0 0 14px;
+      font-family: var(--font-display);
+      font-size: clamp(1.85rem, 3.4vw, 2.6rem);
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -0.03em;
+      color: var(--text);
+      text-wrap: balance;
+    }
+
+    .section-lead {
+      margin: 0;
+      color: var(--muted);
+      font-size: 1rem;
+      line-height: 1.7;
+    }
+
+    .divider {
+      height: 1px;
+      border: 0;
+      margin: 0;
+      background: linear-gradient(90deg, transparent, var(--line) 18%, var(--line) 82%, transparent);
+    }
+
+    /* ---------- Showcase ---------- */
+
+    .showcase { padding-top: 56px; }
+
+    .showcase-frame {
+      position: relative;
+      border-radius: var(--radius-lg);
+    }
+
+    .showcase-frame .window-body {
+      padding: clamp(8px, 1.6vw, 18px);
+      background: #060b14;
+    }
+
+    .showcase-frame .window-body img {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+    }
+
+    .showcase-caption {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 20px;
+      margin: 16px 2px 0;
+      color: var(--muted);
+      font-size: 0.82rem;
+    }
+    .showcase-caption code {
+      color: var(--accent);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+    }
+
+    .showcase-notes {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 34px;
+    }
+
+    .showcase-usage {
+      display: grid;
+      grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+      gap: 28px;
+      align-items: center;
+      margin-top: 28px;
+      padding: 24px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      background: linear-gradient(180deg, rgba(23, 41, 64, 0.5), rgba(16, 29, 48, 0.72));
+    }
+
+    .showcase-usage > * { min-width: 0; }
+
+    .usage-copy h3 {
+      margin: 0 0 10px;
+      font-family: var(--font-display);
+      font-size: 1.15rem;
+      font-weight: 600;
+      line-height: 1.3;
+      letter-spacing: -0.01em;
+      color: var(--text);
+    }
+    .usage-copy p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+      line-height: 1.7;
+    }
+
+    .note-card {
+      padding: 20px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      background: rgba(16, 29, 48, 0.72);
+    }
+    .note-card h3 {
+      margin: 0 0 6px;
+      font-family: var(--font-display);
+      font-size: 0.98rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .note-card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.86rem;
+      line-height: 1.6;
+    }
+
+    /* ---------- Features ---------- */
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .feature-card {
+      position: relative;
+      padding: 26px 24px 24px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      background: linear-gradient(180deg, rgba(23, 41, 64, 0.55), rgba(16, 29, 48, 0.7));
+      transition: border-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
+    }
+    .feature-card:hover {
+      border-color: rgba(98, 201, 245, 0.4);
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .feature-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 42px;
+      height: 42px;
+      margin-bottom: 18px;
+      border: 1px solid rgba(98, 201, 245, 0.24);
+      border-radius: 11px;
+      background: linear-gradient(145deg, rgba(98, 201, 245, 0.16), rgba(138, 155, 255, 0.1));
+      color: var(--accent);
+    }
+    .feature-icon svg { width: 21px; height: 21px; }
+
+    .feature-card h3 {
+      margin: 0 0 8px;
+      font-family: var(--font-display);
+      font-size: 1.06rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--text);
+    }
+
+    .feature-card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+      line-height: 1.68;
+    }
+
+    .feature-card code {
+      padding: 1px 5px;
+      border: 1px solid var(--line);
+      border-radius: 5px;
+      background: rgba(8, 15, 28, 0.55);
+      color: var(--accent);
+      font-family: var(--font-mono);
+      font-size: 0.82em;
+    }
+
+    /* ---------- How it works ---------- */
+
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+      counter-reset: step;
+    }
+
+    .step {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      padding: 26px 24px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      background: rgba(16, 29, 48, 0.72);
+    }
+
+    .step-number {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      margin-bottom: 18px;
+      border: 1px solid rgba(138, 155, 255, 0.35);
+      border-radius: 50%;
+      background: var(--secondary-soft);
+      color: var(--secondary);
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .step h3 {
+      margin: 0 0 8px;
+      font-family: var(--font-display);
+      font-size: 1.06rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .step p {
+      margin: 0 0 18px;
+      color: var(--muted);
+      font-size: 0.9rem;
+      line-height: 1.65;
+    }
+    .step .code-block { margin-top: auto; }
+
+    /* ---------- Code blocks ---------- */
+
+    .code-block {
+      min-width: 0;
+      max-width: 100%;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #060c16;
+    }
+
+    .code-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 36px;
+      padding: 0 8px 0 14px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(23, 41, 64, 0.5);
+    }
+
+    .code-label {
+      overflow: hidden;
+      color: var(--muted);
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.02em;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .copy-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 8px;
+      border: 1px solid transparent;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--muted);
+      font-family: var(--font-sans);
+      font-size: 0.72rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: color 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+    }
+    .copy-btn:hover { color: var(--text); background: rgba(143, 163, 186, 0.1); }
+    .copy-btn svg { width: 13px; height: 13px; }
+    .copy-btn .icon-check { display: none; }
+    .copy-btn.copied { color: var(--accent); }
+    .copy-btn.copied .icon-copy { display: none; }
+    .copy-btn.copied .icon-check { display: block; }
+
+    .code-block pre {
+      margin: 0;
+      padding: 15px 16px;
       overflow-x: auto;
-      font-family: "Cascadia Code", Consolas, monospace;
+      color: #d7e3f2;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      line-height: 1.7;
+      tab-size: 2;
+    }
+
+    .code-block code {
+      font-family: inherit;
+      white-space: pre;
+    }
+
+    .tok-cmd { color: var(--accent); }
+    .tok-flag { color: var(--secondary); }
+    .tok-arg { color: #c8e6ff; }
+    .tok-str { color: #b9f5d0; }
+    .tok-comment { color: #677d96; }
+    .tok-prompt { color: #677d96; user-select: none; }
+
+    /* ---------- Installation ---------- */
+
+    .install-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    .panel {
+      min-width: 0;
+      padding: 26px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      background: linear-gradient(180deg, rgba(23, 41, 64, 0.58), rgba(16, 29, 48, 0.78));
+    }
+
+    .install-grid > *,
+    .docs-grid > *,
+    .config-panel > *,
+    .about-grid > *,
+    .features-grid > *,
+    .showcase-notes > * {
+      min-width: 0;
+    }
+
+    .panel-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 0 0 8px;
+      font-family: var(--font-display);
+      font-size: 1.08rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .panel-title svg { width: 18px; height: 18px; color: var(--accent); flex-shrink: 0; }
+
+    .panel > p {
+      margin: 0 0 18px;
+      color: var(--muted);
       font-size: 0.9rem;
     }
 
-    code { font-family: "Cascadia Code", Consolas, monospace; }
-    .hint { margin: 0.7rem 0 0; color: var(--faint); font-size: 0.85rem; }
-
-    .demo {
-      display: block;
-      width: 100%;
-      height: auto;
-      margin: 2rem 0;
-      border: 1px solid var(--line);
-      border-radius: 8px;
+    .install-primary .code-block pre {
+      padding: 18px 16px;
+      font-size: 0.88rem;
     }
 
-    footer {
-      padding-top: 1.5rem;
-      border-top: 1px solid var(--line);
-      color: var(--faint);
+    .install-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(8, 15, 28, 0.4);
+      color: var(--muted);
+      font-size: 0.76rem;
+    }
+    .chip strong { color: var(--text); font-weight: 600; }
+
+    .os-panel { padding: 24px; }
+    .os-panel h3 {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin: 0 0 6px;
+      font-family: var(--font-display);
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .os-panel h3 svg { width: 17px; height: 17px; color: var(--accent); }
+    .os-panel > p { margin: 0 0 18px; color: var(--muted); font-size: 0.86rem; }
+
+    .code-stack { display: grid; gap: 12px; }
+
+    .install-notes {
+      margin: 18px 0 0;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      gap: 8px;
+      color: var(--muted);
       font-size: 0.85rem;
     }
+    .install-notes li {
+      display: flex;
+      gap: 9px;
+      align-items: flex-start;
+    }
+    .install-notes li::before {
+      content: "";
+      width: 5px;
+      height: 5px;
+      margin-top: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      flex-shrink: 0;
+    }
 
-    @media (max-width: 600px) {
-      header { flex-wrap: wrap; }
-      nav a, .badge-button { margin-left: 0.8rem; }
+    details.source-build {
+      margin-top: 22px;
+      border-top: 1px solid var(--line);
+      padding-top: 16px;
+    }
+    details.source-build summary {
+      cursor: pointer;
+      color: var(--muted);
+      font-size: 0.86rem;
+      font-weight: 600;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    details.source-build summary::-webkit-details-marker { display: none; }
+    details.source-build summary::before {
+      content: "+";
+      font-family: var(--font-mono);
+      color: var(--accent);
+      font-size: 1rem;
+      line-height: 1;
+    }
+    details.source-build[open] summary::before { content: "−"; }
+    details.source-build summary:hover { color: var(--text); }
+    details.source-build .code-block { margin-top: 14px; }
+
+    /* ---------- Documentation ---------- */
+
+    .docs-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .doc-card {
+      display: flex;
+      flex-direction: column;
+      padding: 24px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      background: rgba(16, 29, 48, 0.72);
+    }
+
+    .doc-card-head {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .doc-card h3 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 1.02rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .doc-card > p {
+      margin: 0 0 18px;
+      color: var(--muted);
+      font-size: 0.88rem;
+      line-height: 1.65;
+    }
+    .doc-card .code-block { margin-top: auto; }
+    code.inline {
+      padding: 1px 6px;
+      border: 1px solid var(--line);
+      border-radius: 5px;
+      background: rgba(8, 15, 28, 0.55);
+      color: var(--accent);
+      font-family: var(--font-mono);
+      font-size: 0.8em;
+    }
+
+    .config-panel {
+      display: grid;
+      grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+      gap: 28px;
+      align-items: center;
+      margin-top: 20px;
+      padding: 26px;
+      border: 1px solid rgba(138, 155, 255, 0.24);
+      border-radius: var(--radius-lg);
+      background: linear-gradient(135deg, rgba(138, 155, 255, 0.08), rgba(16, 29, 48, 0.72) 55%);
+    }
+    .config-panel h3 {
+      margin: 0 0 8px;
+      font-family: var(--font-display);
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .config-panel p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+      line-height: 1.65;
+    }
+    .config-panel p + p { margin-top: 8px; }
+
+    .flags-panel {
+      margin-top: 20px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      background: rgba(16, 29, 48, 0.72);
+      overflow: hidden;
+    }
+
+    .flags-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 18px 24px;
+      border-bottom: 1px solid var(--line);
+    }
+    .flags-head h3 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .flags-head span { color: var(--muted); font-size: 0.78rem; }
+
+    .table-scroll { overflow-x: auto; }
+
+    table.flags {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+    }
+    table.flags th,
+    table.flags td {
+      padding: 13px 24px;
+      text-align: left;
+      vertical-align: top;
+      border-bottom: 1px solid var(--line);
+    }
+    table.flags tr:last-child td { border-bottom: 0; }
+    table.flags th {
+      color: var(--muted);
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      background: rgba(8, 15, 28, 0.25);
+    }
+    table.flags td { color: var(--muted); }
+    table.flags td:first-child { white-space: nowrap; }
+    table.flags code {
+      color: var(--accent);
+      font-family: var(--font-mono);
+      font-size: 0.82em;
+    }
+
+    /* ---------- About ---------- */
+
+    .about-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      gap: 48px;
+      align-items: center;
+    }
+
+    .about-copy p {
+      margin: 0 0 16px;
+      color: var(--muted);
+      font-size: 0.96rem;
+      line-height: 1.75;
+    }
+    .about-copy p:last-child { margin-bottom: 0; }
+    .about-copy .section-title { margin-bottom: 18px; }
+
+    .about-facts {
+      display: grid;
+      gap: 12px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .fact {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 15px 18px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: rgba(16, 29, 48, 0.72);
+    }
+    .fact dt { color: var(--muted); font-size: 0.82rem; }
+    .fact dd { margin: 0; color: var(--text); font-size: 0.86rem; font-weight: 600; text-align: right; }
+    .fact dd span { color: var(--accent); font-family: var(--font-mono); font-size: 0.8rem; }
+
+    .about-cta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 24px;
+    }
+
+    /* ---------- Footer ---------- */
+
+    .site-footer {
+      margin-top: 40px;
+      padding: 48px 0 30px;
+      border-top: 1px solid var(--line);
+      background: rgba(8, 15, 28, 0.55);
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.4fr) repeat(2, minmax(0, 0.8fr));
+      gap: 40px;
+      margin-bottom: 36px;
+    }
+
+    .footer-brand p {
+      margin: 14px 0 0;
+      max-width: 38ch;
+      color: var(--muted);
+      font-size: 0.86rem;
+      line-height: 1.65;
+    }
+
+    .footer-col h4 {
+      margin: 0 0 12px;
+      color: var(--muted);
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+    .footer-col ul {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      gap: 8px;
+    }
+    .footer-col a {
+      color: var(--text);
+      font-size: 0.86rem;
+      text-decoration: none;
+    }
+    .footer-col a:hover { color: var(--accent); text-decoration: none; }
+
+    .footer-bottom {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 24px;
+      padding-top: 22px;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
+    .footer-bottom a { color: var(--muted); }
+    .footer-bottom a:hover { color: var(--accent); }
+
+    /* ---------- Reveal animations ---------- */
+
+    .js .reveal {
+      opacity: 0;
+      transform: translateY(16px);
+      transition: opacity 0.65s ease, transform 0.65s ease;
+    }
+    .js .reveal.visible {
+      opacity: 1;
+      transform: none;
+    }
+    .js .reveal-delay-1 { transition-delay: 0.08s; }
+    .js .reveal-delay-2 { transition-delay: 0.16s; }
+    .js .reveal-delay-3 { transition-delay: 0.24s; }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* ---------- Responsive ---------- */
+
+    @media (max-width: 980px) {
+      .hero-grid { grid-template-columns: 1fr; gap: 44px; }
+      .hero-visual { max-width: 720px; }
+      .hero-window { transform: none; }
+      .hero-lead { max-width: 60ch; }
+      .features-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .steps { grid-template-columns: 1fr; }
+      .install-grid { grid-template-columns: 1fr; }
+      .about-grid { grid-template-columns: 1fr; gap: 32px; }
+      .config-panel { grid-template-columns: 1fr; gap: 20px; }
+    }
+
+    @media (max-width: 860px) {
+      .nav { height: 64px; }
+      .nav-toggle { display: inline-flex; }
+      .nav-actions .nav-github { display: none; }
+
+      .nav-links {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        display: none;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 2px;
+        padding: 12px 24px 18px;
+        border-bottom: 1px solid var(--line);
+        background: #080f1c;
+        box-shadow: 0 24px 40px -24px rgba(0, 0, 0, 0.75);
+      }
+      .nav-links.open { display: flex; }
+      .nav-links a {
+        padding: 12px 10px;
+        font-size: 0.95rem;
+      }
+      .nav-links .nav-github-mobile {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 8px;
+        border: 1px solid var(--line-strong);
+        border-radius: 10px;
+        background: var(--surface);
+        color: var(--text);
+        font-weight: 600;
+      }
+      .nav-links .nav-github-mobile svg { width: 16px; height: 16px; }
+    }
+
+    @media (min-width: 861px) {
+      .nav-github-mobile { display: none; }
+    }
+
+    @media (max-width: 700px) {
+      .hero { padding: 56px 0 52px; }
+      .section { padding: 64px 0; }
+      .showcase { padding-top: 36px; }
+      .showcase-notes { grid-template-columns: 1fr; }
+      .showcase-usage { grid-template-columns: 1fr; gap: 20px; padding: 20px; }
+      .docs-grid { grid-template-columns: 1fr; }
+      .footer-grid { grid-template-columns: 1fr 1fr; gap: 30px; }
+      .footer-brand { grid-column: 1 / -1; }
+      .window-tag { display: none; }
+      .hero-actions .btn { flex: 1 1 180px; }
+    }
+
+    @media (max-width: 560px) {
+      .container { padding: 0 18px; }
+      .features-grid { grid-template-columns: 1fr; }
+      .panel, .doc-card, .config-panel { padding: 20px; }
+      .flags-head { padding: 16px 18px; flex-direction: column; align-items: flex-start; gap: 4px; }
+      table.flags th, table.flags td { padding: 11px 18px; }
+      .hero-points { gap: 8px 16px; }
+      .hero h1 { font-size: clamp(2.2rem, 11vw, 2.75rem); }
+      .window-bar { min-height: 38px; padding: 0 12px; }
+      .footer-bottom { flex-direction: column; align-items: flex-start; }
+      .fact { flex-direction: column; align-items: flex-start; gap: 2px; }
+      .fact dd { text-align: left; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+      .js .reveal { opacity: 1; transform: none; }
     }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <header>
-      <a class="logo" href="/">GoWeather</a>
-      <nav>
-        <a href="#install">Install</a>
-        <a href="#usage">Usage</a>
-        <a href="https://github.com/SMHO179/GoWeather/tree/main">GitHub</a>
-        <button id="theme" class="badge-button" type="button" aria-label="Toggle theme">☀ light</button>
-      </nav>
-    </header>
+  <a class="skip-link" href="#main">Skip to content</a>
 
-    <main>
-      <section class="intro">
-        <h1>Weather in your terminal.</h1>
-        <p>A small, fast CLI and TUI powered by Open-Meteo. No API key required.</p>
-        <div class="badges">
-          <img src="https://img.shields.io/github/go-mod/go-version/SMHO179/GoWeather?style=flat-square" alt="Go version">
-          <img src="https://img.shields.io/github/license/SMHO179/GoWeather?style=flat-square" alt="License">
-          <img src="https://img.shields.io/github/stars/SMHO179/GoWeather?style=flat-square" alt="Stars">
-          <img src="https://img.shields.io/badge/API-Open--Meteo-blue?style=flat-square" alt="Open-Meteo API">
+  <header class="site-header" id="top">
+    <div class="container">
+      <nav class="nav" aria-label="Primary">
+        <a class="brand" href="#top" aria-label="GoWeather home">
+          <svg viewBox="0 0 32 32" aria-hidden="true">
+            <defs>
+              <linearGradient id="logo-grad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#62C9F5"/>
+                <stop offset="1" stop-color="#8A9BFF"/>
+              </linearGradient>
+            </defs>
+            <rect width="32" height="32" rx="9" fill="url(#logo-grad)"/>
+            <path d="M9 11l5 5-5 5" fill="none" stroke="#080F1C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M17 21h7" fill="none" stroke="#080F1C" stroke-width="2.4" stroke-linecap="round"/>
+          </svg>
+          GoWeather
+        </a>
+
+        <div class="nav-links" id="nav-links">
+          <a href="#overview">Overview</a>
+          <a href="#features">Features</a>
+          <a href="#installation">Installation</a>
+          <a href="#docs">Documentation</a>
+          <a class="nav-github-mobile" href="https://github.com/SMHO179/GoWeather" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.55 0-.27-.01-1.17-.02-2.12-3.2.7-3.88-1.36-3.88-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.38-5.25 5.67.41.35.78 1.05.78 2.12 0 1.53-.01 2.76-.01 3.14 0 .3.21.67.8.55A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>
+            GitHub
+          </a>
         </div>
-      </section>
 
-      <img class="demo" src="assets/demo.png" alt="GoWeather TUI demo">
+        <div class="nav-actions">
+          <a class="nav-github" href="https://github.com/SMHO179/GoWeather" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.55 0-.27-.01-1.17-.02-2.12-3.2.7-3.88-1.36-3.88-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.38-5.25 5.67.41.35.78 1.05.78 2.12 0 1.53-.01 2.76-.01 3.14 0 .3.21.67.8.55A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>
+            GitHub
+          </a>
+          <button class="nav-toggle" id="nav-toggle" type="button" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="nav-links">
+            <svg class="icon-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+            <svg class="icon-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+          </button>
+        </div>
+      </nav>
+    </div>
+  </header>
 
-      <section id="install">
-        <h2>Install</h2>
-        <pre><code>go install github.com/SMHO179/GoWeather@latest</code></pre>
-        <p class="hint">Windows: add <code>%USERPROFILE%\go\bin</code> to your PATH, then reopen the terminal.</p>
-      </section>
+  <main id="main">
+    <!-- Hero -->
+    <section class="hero" id="overview">
+      <div class="container">
+        <div class="hero-grid">
+          <div class="hero-copy">
+            <span class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>Open source · Go CLI + TUI</span>
+            <h1>Weather, wherever your <span class="gradient-text">terminal</span> is.</h1>
+            <p class="hero-lead">A lightweight weather CLI and TUI application built with Go, powered by Open-Meteo.</p>
+            <div class="hero-actions">
+              <a class="btn btn-primary" href="#installation">
+                Get Started
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+              </a>
+              <a class="btn btn-secondary" href="https://github.com/SMHO179/GoWeather" target="_blank" rel="noopener noreferrer">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.55 0-.27-.01-1.17-.02-2.12-3.2.7-3.88-1.36-3.88-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.38-5.25 5.67.41.35.78 1.05.78 2.12 0 1.53-.01 2.76-.01 3.14 0 .3.21.67.8.55A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>
+                View on GitHub
+              </a>
+            </div>
+            <ul class="hero-points">
+              <li>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
+                No API key required
+              </li>
+              <li>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
+                Open-Meteo powered
+              </li>
+              <li>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
+                BSD 2-Clause licensed
+              </li>
+            </ul>
+          </div>
 
-      <section id="usage">
-        <h2>Usage</h2>
-        <pre><code>goweather current London
-goweather forecast Berlin 5
-goweather tui</code></pre>
-        <p class="hint">Set <code>GOWEATHER_CITY</code> to skip the city argument.</p>
-      </section>
-    </main>
+          <div class="hero-visual reveal reveal-delay-1">
+            <div class="window hero-window">
+              <div class="window-bar">
+                <div class="window-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+                <span class="window-title">goweather tui</span>
+                <span class="window-tag">Bubble Tea</span>
+              </div>
+              <div class="window-body">
+                <img src="assets/demo.png" width="972" height="566" alt="Actual GoWeather interactive terminal interface showing a city search field, current weather details, and a five-day forecast" fetchpriority="high">
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
 
-    <footer>
-      GoWeather · BSD 2-Clause · <a href="https://open-meteo.com/">Open-Meteo</a>
-    </footer>
-  </div>
+    <!-- Product showcase -->
+    <section class="section showcase" aria-labelledby="showcase-title">
+      <div class="container">
+        <div class="section-header centered reveal">
+          <span class="eyebrow">Product showcase</span>
+          <h2 class="section-title" id="showcase-title">The actual terminal interface.</h2>
+          <p class="section-lead">One Go binary, two ways to work. Launch a focused command or open the full-screen TUI for an interactive look at current conditions and the daily forecast.</p>
+        </div>
+
+        <figure class="reveal" style="margin: 0;">
+          <div class="window showcase-frame">
+            <div class="window-bar">
+              <div class="window-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+              <span class="window-title">GoWeather — interactive TUI</span>
+              <span class="window-tag">assets/demo.png</span>
+            </div>
+            <div class="window-body">
+              <img src="assets/demo.png" width="972" height="566" alt="GoWeather TUI screenshot: search for Mashhad, current conditions including temperature, feels like, humidity, wind, pressure, precipitation, and updated time, followed by a five-day forecast and keyboard hints." loading="lazy">
+            </div>
+          </div>
+          <figcaption class="showcase-caption">
+            <span>Real application output — the GoWeather TUI powered by Open-Meteo.</span>
+            <span>Source asset: <code>assets/demo.png</code></span>
+          </figcaption>
+        </figure>
+
+        <div class="showcase-usage reveal">
+          <div class="code-block">
+            <div class="code-head">
+              <span class="code-label">terminal — real GoWeather commands</span>
+              <button class="copy-btn" type="button" aria-label="Copy showcase commands">
+                <svg class="icon-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>
+                <svg class="icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
+                <span class="copy-text">Copy</span>
+              </button>
+            </div>
+            <pre><code><span class="tok-prompt">$ </span><span class="tok-cmd">goweather</span> current <span class="tok-arg">London</span>
+<span class="tok-prompt">$ </span><span class="tok-cmd">goweather</span> forecast <span class="tok-arg">Berlin</span> <span class="tok-arg">5</span>
+<span class="tok-prompt">$ </span><span class="tok-cmd">goweather</span> current <span class="tok-arg">Paris</span> <span class="tok-flag">--json</span>
+<span class="tok-prompt">$ </span><span class="tok-cmd">goweather</span> tui</code></pre>
+          </div>
+          <div class="usage-copy">
+            <h3>Command line when you want it. TUI when you don't.</h3>
+            <p>Use focused subcommands like <code class="inline">current</code> and <code class="inline">forecast</code> for quick answers or script-friendly JSON, then switch to the full-screen TUI for interactive search and a five-day forecast.</p>
+            <div class="install-meta">
+              <span class="chip"><strong>current</strong> · now</span>
+              <span class="chip"><strong>forecast</strong> · fc</span>
+              <span class="chip"><strong>tui</strong> · ui · interactive</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="showcase-notes">
+          <div class="note-card reveal reveal-delay-1">
+            <h3>Search from the prompt</h3>
+            <p>Type a city name into the TUI's search box and press <code>enter</code> to fetch geocoding and weather data.</p>
+          </div>
+          <div class="note-card reveal reveal-delay-2">
+            <h3>Toggle units &amp; refresh</h3>
+            <p>With the input empty, press <code>u</code> to switch between metric and imperial or <code>r</code> to reload.</p>
+          </div>
+          <div class="note-card reveal reveal-delay-3">
+            <h3>Current + 5-day view</h3>
+            <p>The TUI renders current conditions alongside a compact five-day forecast, styled with Lip Gloss.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <hr class="divider">
+
+    <!-- Features -->
+    <section class="section" id="features">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="eyebrow">Features</span>
+          <h2 class="section-title">Small tool. Complete terminal workflow.</h2>
+          <p class="section-lead">Everything listed here is implemented in the GoWeather source — no online dashboard, no accounts, no API keys.</p>
+        </div>
+
+        <div class="features-grid">
+          <article class="feature-card reveal">
+            <div class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 8l-4 4 4 4M17 8l4 4-4 4M14 4l-4 16"/></svg>
+            </div>
+            <h3>Written in Go</h3>
+            <p>A single compiled binary built with Go 1.27.4, using Cobra for commands and Bubble Tea with Lip Gloss for the interactive terminal UI.</p>
+          </article>
+
+          <article class="feature-card reveal reveal-delay-1">
+            <div class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3M12 15h5"/></svg>
+            </div>
+            <h3>CLI interface</h3>
+            <p>Run <code>goweather current</code> for conditions, <code>goweather forecast</code> for daily outlooks, or <code>goweather version</code> for build details.</p>
+          </article>
+
+          <article class="feature-card reveal reveal-delay-2">
+            <div class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 9h8M8 13h5M8 17h3"/></svg>
+            </div>
+            <h3>TUI interface</h3>
+            <p>Launch <code>goweather tui</code> or just <code>goweather</code> for a full-screen Bubble Tea interface with city search, unit toggle, and refresh.</p>
+          </article>
+
+          <article class="feature-card reveal">
+            <div class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v2M12 19v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M3 12h2M19 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><circle cx="12" cy="12" r="4"/></svg>
+            </div>
+            <h3>Open-Meteo integration</h3>
+            <p>City names are resolved through Open-Meteo's geocoding API, then current conditions and forecasts come from the Open-Meteo forecast API.</p>
+          </article>
+
+          <article class="feature-card reveal reveal-delay-1">
+            <div class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.4-2.9 7.6-7 9-4.1-1.4-7-4.6-7-9V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>
+            </div>
+            <h3>No API key required</h3>
+            <p>No signup, token, or environment variable for credentials. Install the binary and start querying cities right away.</p>
+          </article>
+
+          <article class="feature-card reveal reveal-delay-2">
+            <div class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h10"/><circle cx="18" cy="17" r="2"/></svg>
+            </div>
+            <h3>JSON &amp; clean output</h3>
+            <p>Use <code>--json</code> for raw JSON, <code>--units imperial</code> for °F and mph, and <code>--no-color</code> or <code>NO_COLOR</code> for plain text.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <hr class="divider">
+
+    <!-- How it works -->
+    <section class="section" id="how-it-works">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="eyebrow">How it works</span>
+          <h2 class="section-title">From install to forecast in three steps.</h2>
+          <p class="section-lead">GoWeather runs locally in your terminal and talks directly to Open-Meteo. Here is the whole workflow.</p>
+        </div>
+
+        <div class="steps">
+          <article class="step reveal">
+            <span class="step-number" aria-hidden="true">01</span>
+            <h3>Install GoWeather</h3>
+            <p>With Go 1.27.4 or newer installed, fetch and build the latest GoWeather binary with one command.</p>
+            <div class="code-block">
+              <div class="code-head">
+                <span class="code-label">terminal</span>
+                <button class="copy-btn" type="button" aria-label="Copy install command">
+                  <svg class="icon-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>
+                  <svg class="icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
+                  <span class="copy-text">Copy</span>
+                </button>
+              </div>
+              <pre><code><span class="tok-cmd">go</span> install github.com/SMHO179/GoWeather@latest</code></pre>
+            </div>
+          </article>
+
+          <article class="step reveal reveal-delay-1">
+            <span class="step-number" aria-hidden="true">02</span>
+            <h3>Run a weather command</h3>
+            <p>Ask for current conditions or a multi-day forecast. City lookup and weather data are handled for you.</p>
+            <div class="code-block">
+              <div class="code-head">
+                <span class="code-label">terminal</span>
+                <button class="copy-btn" type="button" aria-label="Copy example commands">
+                  <svg class="icon-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>
+                  <svg class="icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
+                  <span class="copy-text">Copy</span>
+                </button>
+              </div>
+              <pre><code><span class="tok-prompt">$ </span><span class="tok-cmd">goweather</span> current <span class="tok-arg">London</span>
+<span class="tok-prompt">$ </span><span class="tok-cmd">goweather</span> forecast <span class="tok-arg">Berlin</span> <span class="tok-arg">5</span></code></pre>
+            </div>
+          </article>
+
+          <article class="step reveal reveal-delay-2">
+            <span class="step-number" aria-hidden="true">03</span>
+            <h3>View results or open the TUI</h3>
+            <p>Read formatted output directly in the terminal, pipe JSON into other tools, or launch the interactive TUI.</p>
+            <div class="code-block">
+              <div class="code-head">
+                <span class="code-label">terminal</span>
+                <button class="copy-btn" type="button" aria-label="Copy TUI launch command">
+                  <svg class="icon-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>
+                  <svg class="icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
+                  <span class="copy-text">Copy</span>
+                </button>
+              </div>
+              <pre><code><span class="tok-prompt">$ </span><span class="tok-cmd">goweather</span> tui
+<span class="tok-comment"># or simply: goweather</span></code></pre>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <hr class="divider">
+
+    <!-- Installation -->
+    <section class="section" id="installation">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="eyebrow">Installation</span>
+          <h2 class="section-title">Install with one Go command.</h2>
+          <p class="section-lead">GoWeather installs like any Go binary. You need Go 1.27.4 or newer; no API key or configuration file is required.</p>
+        </div>
+
+        <div class="install-grid">
+          <div class="panel install-primary reveal">
+            <h3 class="panel-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>
+              Install GoWeather
+            </h3>
+            <p>Run this command in your terminal. Go fetches the module from GitHub and installs <code>goweather</code> into your Go bin directory.</p>
+            <div class="code-block">
+              <div class="code-head">
+                <span class="code-label">go install</span>
+                <button class="copy-btn" type="button" aria-label="Copy Go install command">
+                  <svg class="icon-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>
+                  <svg class="icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
+                  <span class="copy-text">Copy</span>
+                </button>
+              </div>
+              <pre><code><span class="tok-cmd">go</span> install github.com/SMHO179/GoWeather@latest</code></pre>
+            </div>
+            <div class="install-meta">
+              <span class="chip"><strong>Go</strong> 1.27.4+</span>
+              <span class="chip"><strong>API key</strong> not required</span>
+              <span class="chip"><strong>License</strong> BSD 2-Clause</span>
+            </div>
+
+            <details class="source-build">
+              <summary>Or build from source</summary>
+              <div class="code-block">
+                <div class="code-head">
+                  <span class="code-label">powershell</span>
+                  <button class="copy-btn" type="button" aria-label="Copy build from source commands">
+                    <svg class="icon-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>
+                    <svg class="icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
+                    <span class="copy-text">Copy</span>
+                  </button>
+                </div>
+                <pre><code><span class="tok-cmd">git</span> clone https://github.com/SMHO179/GoWeather.git
+<span class="tok-cmd">cd</span> GoWeather
+<span class="tok-cmd">go</span> build -o goweather.exe .
+<span class="tok-cmd">.\goweather.exe</span> current <span class="tok-arg">London</span></code></pre>
+              </div>
+            </details>
+          </div>
+
+          <div class="panel os-panel reveal reveal-delay-1">
+            <h3>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 21h8M12 18v3"/></svg>
+              Windows 11 setup
+            </h3>
+            <p>Install Go 1.27.4+ from <a href="https://go.dev/dl/" target="_blank" rel="noopener noreferrer">go.dev/dl</a>, then install GoWeather and add the Go bin folder to your PATH.</p>
+
+            <div class="code-stack">
+              <div class="code-block">
+                <div class="code-head">
+                  <span class="code-label">PowerShell</span>
+                  <button class="copy-btn" type="button" aria-label="Copy PowerShell PATH command">
+                    <svg class="icon-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>
+                    <svg class="icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
+                    <span class="copy-text">Copy</span>
+                  </button>
+                </div>
+                <pre><code><span class="tok-cmd">go</span> install github.com/SMHO179/GoWeather@latest
+<span class="tok-cmd">setx</span> PATH <span class="tok-str">"$env:PATH;$env:USERPROFILE\go\bin"</span></code></pre>
+              </div>
+
+              <div class="code-block">
+                <div class="code-head">
+                  <span class="code-label">cmd.exe</span>
+                  <button class="copy-btn" type="button" aria-label="Copy cmd.exe PATH command">
+                    <svg class="icon-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>
+                    <svg class="icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
+                    <span class="copy-text">Copy</span>
+                  </button>
+                </div>
+                <pre><code><span class="tok-cmd">setx</span> PATH <span class="tok-str">"%PATH%;%USERPROFILE%\go\bin"</span></code></pre>
+              </div>
+
+              <div class="code-block">
+                <div class="code-head">
+                  <span class="code-label">verify</span>
+                  <button class="copy-btn" type="button" aria-label="Copy verification commands">
+                    <svg class="icon-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>
+                    <svg class="icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
+                    <span class="copy-text">Copy</span>
+                  </button>
+                </div>
+                <pre><code><span class="tok-cmd">goweather</span> version
+<span class="tok-cmd">goweather</span> current <span class="tok-arg">London</span></code></pre>
+              </div>
+            </div>
+
+            <ul class="install-notes">
+              <li>Reopen the terminal after updating PATH, then verify with <code>goweather version</code>.</li>
+              <li>Windows Terminal is recommended for colors and emoji.</li>
+              <li>Update later with <code>go install github.com/SMHO179/GoWeather@latest</code>.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <hr class="divider">
+
+    <!-- Documentation -->
+    <section class="section" id="docs">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="eyebrow">Documentation</span>
+          <h2 class="section-title">Commands, flags, and configuration.</h2>
+          <p class="section-lead">Every example below maps directly to the GoWeather CLI. Run <code>goweather --help</code> for the full command reference in your terminal.</p>
+        </div>
+
+        <div class="docs-grid">
+          <article class="doc-card reveal">
+            <div class="doc-card-head">
+              <h3>Current weather</h3>
+              <code class="inline">current [city]</code>
+            </div>
+            <p>Show current conditions for a city. The alias <code class="inline">now</code> works too. If you omit the city, GoWeather uses <code class="inline">GOWEATHER_CITY</code>.</p>
+            <div class="code-block">
+              <div class="code-head">
+                <span class="code-label">terminal</span>
+                <button class="copy-btn" type="button" aria-label="Copy current weather command">
+                  <svg class="icon-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>
+                  <svg class="icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
+                  <span class="copy-text">Copy</span>
+                </button>
+              </div>
+              <pre><code><span class="tok-cmd">goweather</span> current <span class="tok-arg">London</span></code></pre>
+            </div>
+          </article>
+
+          <article class="doc-card reveal reveal-delay-1">
+            <div class="doc-card-head">
+              <h3>Daily forecast</h3>
+              <code class="inline">forecast [city] [days]</code>
+            </div>
+            <p>Show a daily forecast. Defaults to 3 days, accepts 1–16, and can be shortened to <code class="inline">fc</code>.</p>
+            <div class="code-block">
+              <div class="code-head">
+                <span class="code-label">terminal</span>
+                <button class="copy-btn" type="button" aria-label="Copy forecast command">
+                  <svg class="icon-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>
+                  <svg class="icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
+                  <span class="copy-text">Copy</span>
+                </button>
+              </div>
+              <pre><code><span class="tok-cmd">goweather</span> forecast <span class="tok-arg">Berlin</span> <span class="tok-arg">5</span></code></pre>
+            </div>
+          </article>
+
+          <article class="doc-card reveal">
+            <div class="doc-card-head">
+              <h3>Interactive TUI</h3>
+              <code class="inline">tui</code>
+            </div>
+            <p>Launch the full-screen interactive interface. The aliases <code class="inline">ui</code> and <code class="inline">interactive</code> work, and running <code class="inline">goweather</code> alone also opens the TUI.</p>
+            <div class="code-block">
+              <div class="code-head">
+                <span class="code-label">terminal</span>
+                <button class="copy-btn" type="button" aria-label="Copy TUI command">
+                  <svg class="icon-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>
+                  <svg class="icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
+                  <span class="copy-text">Copy</span>
+                </button>
+              </div>
+              <pre><code><span class="tok-cmd">goweather</span> tui
+<span class="tok-comment"># or just `goweather`</span></code></pre>
+            </div>
+          </article>
+
+          <article class="doc-card reveal reveal-delay-1">
+            <div class="doc-card-head">
+              <h3>Imperial units</h3>
+              <code class="inline">--units imperial</code>
+            </div>
+            <p>Switch temperature, wind, and precipitation to imperial units with <code class="inline">--units</code> or <code class="inline">-u</code>. Default is metric.</p>
+            <div class="code-block">
+              <div class="code-head">
+                <span class="code-label">terminal</span>
+                <button class="copy-btn" type="button" aria-label="Copy imperial units command">
+                  <svg class="icon-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>
+                  <svg class="icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
+                  <span class="copy-text">Copy</span>
+                </button>
+              </div>
+              <pre><code><span class="tok-cmd">goweather</span> current <span class="tok-arg">Tokyo</span> <span class="tok-flag">--units</span> <span class="tok-arg">imperial</span>
+<span class="tok-comment"># short form: goweather current Tokyo -u imperial</span></code></pre>
+            </div>
+          </article>
+
+          <article class="doc-card reveal">
+            <div class="doc-card-head">
+              <h3>JSON output</h3>
+              <code class="inline">--json</code>
+            </div>
+            <p>Print raw, indented JSON instead of formatted output — useful for scripts, automation, or piping to other tools.</p>
+            <div class="code-block">
+              <div class="code-head">
+                <span class="code-label">terminal</span>
+                <button class="copy-btn" type="button" aria-label="Copy JSON output command">
+                  <svg class="icon-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>
+                  <svg class="icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
+                  <span class="copy-text">Copy</span>
+                </button>
+              </div>
+              <pre><code><span class="tok-cmd">goweather</span> current <span class="tok-arg">Paris</span> <span class="tok-flag">--json</span></code></pre>
+            </div>
+          </article>
+
+          <article class="doc-card reveal reveal-delay-1">
+            <div class="doc-card-head">
+              <h3>Version info</h3>
+              <code class="inline">version</code>
+            </div>
+            <p>Print the current GoWeather version and build date to confirm the installation worked.</p>
+            <div class="code-block">
+              <div class="code-head">
+                <span class="code-label">terminal</span>
+                <button class="copy-btn" type="button" aria-label="Copy version command">
+                  <svg class="icon-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>
+                  <svg class="icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
+                  <span class="copy-text">Copy</span>
+                </button>
+              </div>
+              <pre><code><span class="tok-cmd">goweather</span> version</code></pre>
+            </div>
+          </article>
+        </div>
+
+        <div class="config-panel reveal">
+          <div>
+            <h3>Set a default city</h3>
+            <p>Set <code class="inline">GOWEATHER_CITY</code> to skip the city argument in CLI commands. The TUI also pre-fills the search field from it and loads that city on launch.</p>
+          </div>
+          <div class="code-stack">
+            <div class="code-block">
+              <div class="code-head">
+                <span class="code-label">Windows — PowerShell / cmd.exe</span>
+                <button class="copy-btn" type="button" aria-label="Copy Windows default city command">
+                  <svg class="icon-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>
+                  <svg class="icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
+                  <span class="copy-text">Copy</span>
+                </button>
+              </div>
+              <pre><code><span class="tok-cmd">setx</span> GOWEATHER_CITY <span class="tok-arg">London</span>
+<span class="tok-cmd">goweather</span> current
+<span class="tok-cmd">goweather</span> forecast <span class="tok-arg">5</span></code></pre>
+            </div>
+            <div class="code-block">
+              <div class="code-head">
+                <span class="code-label">macOS / Linux — shell</span>
+                <button class="copy-btn" type="button" aria-label="Copy shell default city command">
+                  <svg class="icon-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>
+                  <svg class="icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
+                  <span class="copy-text">Copy</span>
+                </button>
+              </div>
+              <pre><code><span class="tok-cmd">export</span> GOWEATHER_CITY=<span class="tok-str">London</span>
+<span class="tok-cmd">goweather</span> current</code></pre>
+            </div>
+          </div>
+        </div>
+
+        <div class="flags-panel reveal">
+          <div class="flags-head">
+            <h3>Global flags</h3>
+            <span>Persistent flags on the <code>goweather</code> root command</span>
+          </div>
+          <div class="table-scroll">
+            <table class="flags">
+              <thead>
+                <tr>
+                  <th scope="col">Flag</th>
+                  <th scope="col">Description</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>-u, --units</code></td>
+                  <td>Unit system: <code>metric</code> (default) or <code>imperial</code>. Aliases include <code>m</code>, <code>c</code>, <code>celsius</code> and <code>i</code>, <code>f</code>, <code>fahrenheit</code>.</td>
+                </tr>
+                <tr>
+                  <td><code>--json</code></td>
+                  <td>Print raw JSON instead of formatted output.</td>
+                </tr>
+                <tr>
+                  <td><code>--no-color</code></td>
+                  <td>Disable colored output. Setting the <code>NO_COLOR</code> environment variable also disables colors.</td>
+                </tr>
+                <tr>
+                  <td><code>-h, --help</code></td>
+                  <td>Show command help and available subcommands.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="panel reveal" style="margin-top: 20px;">
+          <h3 class="panel-title">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="3" width="12" height="14" rx="2"/><path d="M4 7v12a2 2 0 0 0 2 2h10"/><path d="M11 8h6M11 12h4"/></svg>
+            TUI keyboard controls
+          </h3>
+          <p>Inside the interactive TUI:</p>
+          <div class="install-meta">
+            <span class="chip"><strong>enter</strong> search</span>
+            <span class="chip"><strong>u</strong> toggle units (empty input)</span>
+            <span class="chip"><strong>r</strong> refresh (empty input)</span>
+            <span class="chip"><strong>esc</strong> clear input / quit</span>
+            <span class="chip"><strong>ctrl+c</strong> quit</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <hr class="divider">
+
+    <!-- About -->
+    <section class="section" id="about">
+      <div class="container">
+        <div class="about-grid">
+          <div class="about-copy reveal">
+            <span class="eyebrow">About the project</span>
+            <h2 class="section-title">A terminal-first weather tool, built in Go.</h2>
+            <p>GoWeather brings weather information into the terminal: focused CLI commands for quick lookups and scripts, and an interactive TUI when you want a searchable, full-screen view.</p>
+            <p>The project is implemented in Go with Cobra for the command-line interface and Bubble Tea with Lip Gloss for the TUI. Location lookup and forecast data are handled through Open-Meteo's free APIs, so there is no API key to register or manage.</p>
+            <p>It stays intentionally lightweight: one binary, two interfaces, and a small set of verified commands and flags documented above.</p>
+            <div class="about-cta">
+              <a class="btn btn-secondary" href="https://github.com/SMHO179/GoWeather" target="_blank" rel="noopener noreferrer">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.55 0-.27-.01-1.17-.02-2.12-3.2.7-3.88-1.36-3.88-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.38-5.25 5.67.41.35.78 1.05.78 2.12 0 1.53-.01 2.76-.01 3.14 0 .3.21.67.8.55A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>
+                Explore on GitHub
+              </a>
+            </div>
+          </div>
+
+          <dl class="about-facts reveal reveal-delay-1" style="margin: 0;">
+            <div class="fact">
+              <dt>Language</dt>
+              <dd>Go <span>1.27.4</span></dd>
+            </div>
+            <div class="fact">
+              <dt>Interfaces</dt>
+              <dd>CLI + TUI</dd>
+            </div>
+            <div class="fact">
+              <dt>Weather data</dt>
+              <dd>Open-Meteo API</dd>
+            </div>
+            <div class="fact">
+              <dt>Geocoding</dt>
+              <dd>Open-Meteo</dd>
+            </div>
+            <div class="fact">
+              <dt>API key</dt>
+              <dd>Not required</dd>
+            </div>
+            <div class="fact">
+              <dt>License</dt>
+              <dd>BSD 2-Clause</dd>
+            </div>
+          </dl>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a class="brand" href="#top" aria-label="GoWeather home">
+            <svg viewBox="0 0 32 32" aria-hidden="true">
+              <defs>
+                <linearGradient id="logo-grad-footer" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#62C9F5"/>
+                  <stop offset="1" stop-color="#8A9BFF"/>
+                </linearGradient>
+              </defs>
+              <rect width="32" height="32" rx="9" fill="url(#logo-grad-footer)"/>
+              <path d="M9 11l5 5-5 5" fill="none" stroke="#080F1C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M17 21h7" fill="none" stroke="#080F1C" stroke-width="2.4" stroke-linecap="round"/>
+            </svg>
+            GoWeather
+          </a>
+          <p>Weather, wherever your terminal is. A lightweight Go CLI and TUI powered by Open-Meteo.</p>
+        </div>
+
+        <div class="footer-col">
+          <h4>Product</h4>
+          <ul>
+            <li><a href="#overview">Overview</a></li>
+            <li><a href="#features">Features</a></li>
+            <li><a href="#installation">Installation</a></li>
+            <li><a href="#docs">Documentation</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Resources</h4>
+          <ul>
+            <li><a href="https://github.com/SMHO179/GoWeather" target="_blank" rel="noopener noreferrer">GitHub repository</a></li>
+            <li><a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a></li>
+            <li><a href="https://github.com/SMHO179/GoWeather/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">BSD 2-Clause License</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>GoWeather · BSD 2-Clause License</span>
+        <span>Weather data and geocoding by <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a>.</span>
+      </div>
+    </div>
+  </footer>
+
   <script>
-    const root = document.documentElement;
-    const button = document.getElementById('theme');
+    (function () {
+      'use strict';
 
-    let theme = root.dataset.theme;
-    if (theme !== 'dark' && theme !== 'light') {
-      theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-    }
+      var header = document.querySelector('.site-header');
+      var toggle = document.getElementById('nav-toggle');
+      var navLinks = document.getElementById('nav-links');
 
-    function apply() {
-      root.dataset.theme = theme;
-      button.textContent = theme === 'dark' ? '☾ dark' : '☀ light';
-    }
+      function onScroll() {
+        if (header) header.classList.toggle('scrolled', window.scrollY > 12);
+      }
+      window.addEventListener('scroll', onScroll, { passive: true });
+      onScroll();
 
-    button.addEventListener('click', () => {
-      theme = theme === 'dark' ? 'light' : 'dark';
-      try { localStorage.setItem('gw-theme', theme); } catch (e) { /* ignore */ }
-      apply();
-    });
+      function closeMenu() {
+        if (!navLinks || !toggle) return;
+        navLinks.classList.remove('open');
+        toggle.setAttribute('aria-expanded', 'false');
+      }
 
-    apply();
+      if (toggle && navLinks) {
+        toggle.addEventListener('click', function () {
+          var isOpen = navLinks.classList.toggle('open');
+          toggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+        });
+
+        navLinks.addEventListener('click', function (event) {
+          if (event.target.closest('a')) closeMenu();
+        });
+
+        document.addEventListener('keydown', function (event) {
+          if (event.key === 'Escape' && navLinks.classList.contains('open')) {
+            closeMenu();
+            toggle.focus();
+          }
+        });
+
+        document.addEventListener('click', function (event) {
+          if (navLinks.classList.contains('open') &&
+              !navLinks.contains(event.target) &&
+              !toggle.contains(event.target)) {
+            closeMenu();
+          }
+        });
+
+        window.addEventListener('resize', function () {
+          if (window.innerWidth > 860) closeMenu();
+        });
+      }
+
+      function fallbackCopy(text) {
+        return new Promise(function (resolve, reject) {
+          var textarea = document.createElement('textarea');
+          textarea.value = text;
+          textarea.setAttribute('readonly', '');
+          textarea.style.position = 'fixed';
+          textarea.style.opacity = '0';
+          document.body.appendChild(textarea);
+          textarea.focus();
+          textarea.select();
+          textarea.setSelectionRange(0, text.length);
+          try {
+            if (document.execCommand('copy')) resolve();
+            else reject(new Error('Copy failed'));
+          } catch (err) {
+            reject(err);
+          } finally {
+            document.body.removeChild(textarea);
+          }
+        });
+      }
+
+      function copyText(text) {
+        if (navigator.clipboard && window.isSecureContext) {
+          return navigator.clipboard.writeText(text).catch(function () {
+            return fallbackCopy(text);
+          });
+        }
+        return fallbackCopy(text);
+      }
+
+      function selectCode(code) {
+        var range = document.createRange();
+        range.selectNodeContents(code);
+        var selection = window.getSelection();
+        if (selection) {
+          selection.removeAllRanges();
+          selection.addRange(range);
+        }
+      }
+
+      var copyButtons = document.querySelectorAll('.copy-btn');
+      copyButtons.forEach(function (button) {
+        var originalLabel = button.getAttribute('aria-label') || 'Copy code';
+        var label = button.querySelector('.copy-text');
+        var timer = null;
+
+        function feedback(text, ariaLabel, copied) {
+          button.classList.toggle('copied', Boolean(copied));
+          if (label) label.textContent = text;
+          button.setAttribute('aria-label', ariaLabel);
+          window.clearTimeout(timer);
+          timer = window.setTimeout(function () {
+            button.classList.remove('copied');
+            if (label) label.textContent = 'Copy';
+            button.setAttribute('aria-label', originalLabel);
+          }, 2200);
+        }
+
+        button.addEventListener('click', function () {
+          var block = button.closest('.code-block');
+          var code = block ? block.querySelector('code') : null;
+          if (!code) return;
+          copyText(code.textContent).then(function () {
+            feedback('Copied', 'Copied', true);
+          }).catch(function () {
+            selectCode(code);
+            feedback('Ctrl+C', 'Command selected — press Ctrl+C to copy', false);
+          });
+        });
+      });
+
+      var revealItems = document.querySelectorAll('.reveal');
+      var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (!('IntersectionObserver' in window) || reduceMotion) {
+        revealItems.forEach(function (item) { item.classList.add('visible'); });
+      } else {
+        var observer = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('visible');
+              observer.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+        revealItems.forEach(function (item) { observer.observe(item); });
+      }
+    })();
   </script>
 </body>
 </html>
